@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuwatu Network</title>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --sidebar-bg: #0e1217;
+            --card-bg: #151a21;
+            --accent: #45f3ff;
+            --accent-glow: rgba(69, 243, 255, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #c5c6c7;
+            --border: #2f3e46;
+            --danger: #ff4d4d;
+            --success: #2ec4b6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* --- Social Media Authentication Layer --- */
+        #authOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 12, 16, 0.98);
+            backdrop-filter: blur(16px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .auth-tabs {
+            display: flex;
+            background: #0b0c10;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 9px;
+            transition: all 0.2s ease;
+        }
+        .auth-tab.active {
+            background: var(--card-bg);
+            color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* --- Layout Structure Panels --- */
+        .nav-sidebar {
+            width: 300px;
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--sidebar-bg);
+            position: relative;
+            box-sizing: border-box;
+        }
+        .feed-container {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .widgets-sidebar {
+            width: 320px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: var(--sidebar-bg);
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* --- Blue Box: Network Profiles Directory --- */
+        .network-directory-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        .directory-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            margin: 0 0 4px 0;
+        }
+        .member-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b0c10;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .member-item:hover {
+            border-color: var(--border);
+            background: #12161c;
+        }
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .msg-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 6px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .msg-icon-btn:hover {
+            background: var(--accent-glow);
+        }
+
+        /* --- Social Feed Post Cards --- */
+        .post-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .user-badge-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0b0c10;
+        }
+        .user-meta h4 { margin: 0; font-size: 14px; }
+        .user-meta span { font-size: 11px; color: var(--text-muted); }
+        
+        /* Fixed post actions wrapper */
+        .post-actions-menu {
+            display: flex;
+            gap: 8px;
+            position: relative;
+            z-index: 100;
+        }
+        .post-action-link {
+            background: #0b0c10;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .post-action-link:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+        .post-action-link.delete-trigger:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: rgba(255, 77, 77, 0.15);
+        }
+
+        .post-img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* --- Form Inputs --- */
+        .input-group { margin-bottom: 14px; }
+        label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        input, select, textarea {
+            width: 100%;
+            background: #0b0c10;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            box-sizing: border-box;
+        }
+        textarea { resize: none; height: 80px; }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        button { border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .action-btn { background: var(--accent); color: #0b0c10; padding: 12px; width: 100%; font-size: 14px; }
+        .logout-btn { background: #1a202c; color: var(--text-muted); padding: 10px; width: 100%; }
+        .logout-btn:hover { color: var(--danger); }
+
+        /* --- Red Circle Action Hub & Menu --- */
+        .action-hub-container {
+            position: absolute;
+            bottom: 60px;
+            left: 24px;
+            z-index: 500;
+        }
+        .circle-hub-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--danger);
+            color: white;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+            cursor: pointer;
+        }
+        .hub-popover {
+            position: absolute;
+            bottom: 54px;
+            left: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            width: 240px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .hub-popover.visible { display: flex; }
+        .hub-option-btn {
+            background: #0b0c10;
+            color: var(--text-main);
+            padding: 10px;
+            text-align: left;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            width: 100%;
+        }
+        .hub-option-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* --- Universal Modals Structure --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 12, 16, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        /* --- Chat Messenger Modal Layout --- */
+        #chatModal {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 320px;
+            height: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            display: none;
+            flex-direction: column;
+            z-index: 1500;
+        }
+        .chat-header {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--sidebar-bg);
+            border-radius: 20px 20px 0 0;
+        }
+        .chat-body {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .chat-bubble.me {
+            background: var(--accent);
+            color: #0b0c10;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .chat-bubble.them {
+            background: #0b0c10;
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--border);
+        }
+        .chat-footer {
+            padding: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        
+        .clickable-profile {
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .clickable-profile:hover {
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SECURE GATEWAY LAYER -->
+    <div id="authOverlay">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Sign In</button>
+                <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Create Account</button>
+            </div>
+            <div style="text-align: center; font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 16px;">tuwatu.com</div>
+            
+            <div class="input-group">
+                <label>Handle / Username</label>
+                <input type="text" id="usernameField" placeholder="@username">
+            </div>
+            
+            <div class="input-group" id="birthdayInputGroup" style="display: none;">
+                <label>Birthday</label>
+                <input type="date" id="birthdayField">
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="passwordField" placeholder="••••••••">
+            </div>
+            <button type="button" class="action-btn" id="authSubmitBtn" onclick="handleAuthentication()">Login to Tuwatu</button>
+            <p id="authError" style="color: var(--danger); font-size: 12px; text-align: center; margin-top: 12px; display: none; line-height: 1.4;"></p>
+        </div>
+    </div>
+
+    <!-- PROFILE SETTINGS CONFIGURATION MODAL -->
+    <div id="settingsOverlay" class="modal-overlay" onclick="closeSettingsModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin-top: 0; color: var(--accent); font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Account Profile Settings</h3>
+            
+            <div class="input-group">
+                <label>Change Handle / Username</label>
+                <input type="text" id="settingsHandleInput" placeholder="@username">
+            </div>
+
+            <div class="input-group">
+                <label>Set Display Nickname</label>
+                <input type="text" id="settingsNicknameInput" placeholder="e.g., Juju">
+            </div>
+
+            <div class="input-group">
+                <label>Change Security Password</label>
+                <input type="password" id="settingsPasswordInput" placeholder="Enter new password">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" class="action-btn" style="background: var(--success); color: #0b0c10;" onclick="saveProfileSettings()">Save Configuration</button>
+                <button type="button" class="action-btn" style="background: #1a202c; color: var(--text-muted);" onclick="toggleSettingsModal(false)">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEFT SIDEBAR NAV -->
+    <div class="nav-sidebar">
+        <h2 style="color: var(--accent); font-size: 22px; margin: 0; font-style: italic; letter-spacing: 0.5px;">tuwatu</h2>
+        
+        <div id="currentUserBadge" class="user-badge clickable-profile" onclick="toggleSettingsModal(true)" title="Click to open Profile Settings">
+            <div class="user-badge-left">
+                <div class="avatar" id="navAvatar">?</div>
+                <div class="user-meta">
+                    <h4 id="navUser">@Guest</h4>
+                    <span id="navNickname" style="font-size: 11px; color: var(--accent); display: block; margin-top: 1px;">No Nickname Set</span>
+                </div>
+            </div>
+            <div style="font-size: 14px; color: var(--text-muted); margin-right: 4px;">⚙️</div>
+        </div>
+
+        <div class="network-directory-box">
+            <h5 class="directory-title">Active Directory</h5>
+            <div id="usersListContainer"></div>
+        </div>
+
+        <div class="action-hub-container">
+            <div class="circle-hub-btn" onclick="toggleActionHub()">+</div>
+            <div class="hub-popover" id="hubPopoverBox">
+                <input type="text" id="hubSearchField" placeholder="Search feed..." oninput="filterFeedContent()" style="padding: 8px; font-size: 12px; margin-bottom: 4px;">
+                <button type="button" class="hub-option-btn" onclick="triggerTextUpload()">📝 Upload Text Post</button>
+                
+                <input type="file" id="hiddenFileBrowser" accept="image/*" style="display: none;" onchange="handleFileSelection(event)">
+                <button type="button" class="hub-option-btn" onclick="document.getElementById('hiddenFileBrowser').click()">🖼️ Open Files & Upload Image</button>
+            </div>
+        </div>
+
+        <button type="button" class="logout-btn" onclick="terminateSession()">Disconnect Session</button>
+    </div>
+
+    <!-- CENTER TIMELINE FEED -->
+    <div class="feed-container">
+        <h3 id="timelineHeaderTitle" style="margin-top: 0; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <span>Global Timeline Feed</span>
+            <button id="viewAllFeedBtn" onclick="resetFeedView()" style="background: var(--accent-glow); color: var(--accent); font-size: 11px; padding: 4px 10px; display: none;">View Global Feed</button>
+        </h3>
+        <div id="feedWall"></div>
+    </div>
+
+    <!-- RIGHT PIPELINE CONFIGURATION PANEL -->
+    <div class="widgets-sidebar">
+        <div class="post-box" style="margin: 0; background: var(--bg);">
+            <h3 style="margin-top: 0; font-size: 16px; color: var(--accent);">Publish Target Metric</h3>
+            
+            <div class="input-group">
+                <label>Paste Store Product Link</label>
+                <input type="text" id="itemProductLink" placeholder="https://store-website.com/product..." oninput="autoDetectLinkDetails()">
+            </div>
+
+            <div class="input-group">
+                <label>Pipeline Configuration Target</label>
+                <input type="text" id="itemTargetName" placeholder="e.g., Macbook air, Camera Lens">
+            </div>
+            
+            <div class="input-group">
+                <label>Target Budget Needed ($)</label>
+                <input type="number" id="itemTargetCost" placeholder="0.00">
+            </div>
+            
+            <div class="input-group">
+                <label>Hourly Wage Setup</label>
+                <input type="number" id="hourlyRate" value="24.05">
+            </div>
+            
+            <div class="input-group">
+                <label>Weekly Shift Hours</label>
+                <input type="number" id="weeklyHours" value="11">
+            </div>
+
+            <button type="button" class="action-btn" onclick="publishPipelineMetricPost()">Broadcast to Feed</button>
+        </div>
+    </div>
+
+    <!-- SIMULATED DIRECT MESSENGER CHAT BOX MODAL -->
+    <div id="chatModal">
+        <div class="chat-header">
+            <h4 id="chatTargetUser" style="margin: 0; font-size: 14px; color: var(--accent);">Chatting with...</h4>
+            <button onclick="closeChatMessenger()" style="background: transparent; color: var(--text-muted); font-size: 16px; padding: 0;">×</button>
+        </div>
+        <div class="chat-body" id="chatMessageBodyWindow"></div>
+        <div class="chat-footer">
+            <input type="text" id="chatInputField" placeholder="Write message..." onkeypress="handleChatKeyPress(event)">
+            <button type="button" class="action-btn" onclick="sendDirectChatMessage()" style="width: auto; padding: 0 16px;">Send</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentAuthMode = 'login';
+        let globalFeedData = [];
+        let networkUsersData = {}; 
+        let activeChatRecipient = null;
+        let currentFeedFilterUser = null;
+        let timeRefreshInterval = null;
+
+        window.onload = function() {
+            const activeSession = sessionStorage.getItem('activeUser');
+            const storedUsers = localStorage.getItem('tuwatu_users_registry_v2');
+            networkUsersData = storedUsers ? JSON.parse(storedUsers) : {};
+            const storedFeed = localStorage.getItem('tuwatu_social_feed');
+            globalFeedData = storedFeed ? JSON.parse(storedFeed) : [];
+            
+            if (activeSession) {
+                initializeWorkspace(activeSession);
+            }
+
+            // Start clock cycle tracker to update relative timestamps automatically every 30 seconds
+            timeRefreshInterval = setInterval(() => {
+                renderFeed(document.getElementById('hubSearchField')?.value || '');
+            }, 30000);
+        };
+
+        function switchAuthMode(mode) {
+            currentAuthMode = mode;
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('birthdayInputGroup').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Login to Tuwatu' : 'Create Tuwatu Account';
+        }
+
+        function formatBirthdate(rawDateStr) {
+            if (!rawDateStr) return "N/A";
+            const parts = rawDateStr.split('-'); 
+            if (parts.length !== 3) return rawDateStr;
+            const yearShort = parts[0].substring(2);
+            return `${parts[2]}/${parts[1]}/${yearShort}`;
+        }
+
+        function autoDetectLinkDetails() {
+            const linkUrl = document.getElementById('itemProductLink').value.toLowerCase().trim();
+            if (!linkUrl) return;
+
+            let fallbackName = "";
+            if (linkUrl.includes("macbook")) fallbackName = "MacBook Upgrade";
+            else if (linkUrl.includes("lens") || linkUrl.includes("sony")) fallbackName = "Camera Gear Setup";
+            else if (linkUrl.includes("iphone")) fallbackName = "Smartphone Device";
+            else if (linkUrl.includes("bike") || linkUrl.includes("frame")) fallbackName = "Bike Components";
+            
+            if (fallbackName && !document.getElementById('itemTargetName').value) {
+                document.getElementById('itemTargetName').value = fallbackName;
+            }
+
+            const priceRegex = /(?:price|cost|prod|id)[-_]?(\d+)/i;
+            const match = linkUrl.match(priceRegex);
+            if (match && match[1] && !document.getElementById('itemTargetCost').value) {
+                const parsedPrice = parseFloat(match[1]);
+                if (parsedPrice > 10 && parsedPrice < 10000) {
+                    document.getElementById('itemTargetCost').value = parsedPrice;
+                }
+            }
+        }
+
+        function handleAuthentication() {
+            const userFieldVal = document.getElementById('usernameField').value.trim();
+            const pass = document.getElementById('passwordField').value;
+            const errorElement = document.getElementById('authError');
+            const user = userFieldVal.toLowerCase().replace('@', '');
+
+            if (!userFieldVal || !pass) {
+                errorElement.innerText = "Fields cannot be blank.";
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            if (currentAuthMode === 'register') {
+                const bdayVal = document.getElementById('birthdayField').value;
+
+                if (userFieldVal.includes(' ')) {
+                    errorElement.innerText = "Invalid Handle: Spaces are not allowed.";
+                    errorElement.style.display = 'block';
+                    return;
+                }
+                if (!/\d/.test(userFieldVal)) {
+                    errorElement.innerText = "Invalid Handle: Must contain at least one number.";
+                    errorElement.style.display = 'block';
+                    return;
+                }
+                if (!bdayVal) {
+                    errorElement.innerText = "Please select your date of birth.";
+                    errorElement.style.display = 'block';
+                    return;
+                }
+                if (localStorage.getItem(`tuwatu_pwd_${user}`) !== null) {
+                    errorElement.innerText = "Handle is already taken.";
+                    errorElement.style.display = 'block';
+                    return;
+                }
+
+                localStorage.setItem(`tuwatu_pwd_${user}`, pass);
+                networkUsersData[user] = { birthday: formatBirthdate(bdayVal), nickname: '' };
+                localStorage.setItem('tuwatu_users_registry_v2', JSON.stringify(networkUsersData));
+                proceedLogin(user);
+            } else {
+                const storedPassword = localStorage.getItem(`tuwatu_pwd_${user}`);
+                if (storedPassword === null) {
+                    errorElement.innerText = "Handle not found. Switch to Create Account tab.";
+                    errorElement.style.display = 'block';
+                } else if (storedPassword === pass) {
+                    proceedLogin(user);
+                } else {
+                    errorElement.innerText = "Incorrect entry credentials.";
+                    errorElement.style.display = 'block';
+                }
+            }
+        }
+
+        function proceedLogin(username) {
+            sessionStorage.setItem('activeUser', username);
+            if (!networkUsersData[username]) {
+                networkUsersData[username] = { birthday: '12/12/08', nickname: '' };
+                localStorage.setItem('tuwatu_users_registry_v2', JSON.stringify(networkUsersData));
+            }
+            initializeWorkspace(username);
+        }
+
+        function initializeWorkspace(username) {
+            currentUser = username;
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('navUser').innerText = `@${username}`;
+            document.getElementById('navAvatar').innerText = username.substring(0, 2).toUpperCase();
+            
+            const userNickname = networkUsersData[username]?.nickname || '';
+            document.getElementById('navNickname').innerText = userNickname ? `"${userNickname}"` : 'No Nickname Set';
+            
+            renderActiveDirectory();
+            renderFeed();
+        }
+
+        function terminateSession() {
+            sessionStorage.removeItem('activeUser');
+            if (timeRefreshInterval) clearInterval(timeRefreshInterval);
+            location.reload();
+        }
+
+        /* --- Profile Mutation Interface Controls --- */
+        function toggleSettingsModal(open) {
+            const modal = document.getElementById('settingsOverlay');
+            if (open) {
+                document.getElementById('settingsHandleInput').value = currentUser;
+                document.getElementById('settingsNicknameInput').value = networkUsersData[currentUser]?.nickname || '';
+                document.getElementById('settingsPasswordInput').value = localStorage.getItem(`tuwatu_pwd_${currentUser}`) || '';
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        function closeSettingsModal(e) {
+            if(e.target === document.getElementById('settingsOverlay')) {
+                toggleSettingsModal(false);
+            }
+        }
+
+        function saveProfileSettings() {
+            const newHandle = document.getElementById('settingsHandleInput').value.trim().toLowerCase().replace('@', '');
+            const newNickname = document.getElementById('settingsNicknameInput').value.trim();
+            const newPassword = document.getElementById('settingsPasswordInput').value;
+
+            if (!newHandle || !newPassword) {
+                alert("Username handle and Password fields cannot be left blank.");
+                return;
+            }
+            if (newHandle.includes(' ')) {
+                alert("Spaces are not allowed in handles.");
+                return;
+            }
+            if (!/\d/.test(newHandle)) {
+                alert("Username handle must contain at least one number.");
+                return;
+            }
+
+            if (newHandle !== currentUser && localStorage.getItem(`tuwatu_pwd_${newHandle}`) !== null) {
+                alert("That username handle is already allocated to another profile node.");
+                return;
+            }
+
+            const cachedUserData = networkUsersData[currentUser] || { birthday: '12/12/08' };
+            cachedUserData.nickname = newNickname;
+
+            if (newHandle !== currentUser) {
+                localStorage.setItem(`tuwatu_pwd_${newHandle}`, newPassword);
+                localStorage.removeItem(`tuwatu_pwd_${currentUser}`);
+                
+                networkUsersData[newHandle] = cachedUserData;
+                delete networkUsersData[currentUser];
+
+                globalFeedData.forEach(post => {
+                    if (post.author === currentUser) post.author = newHandle;
+                });
+                localStorage.setItem('tuwatu_social_feed', JSON.stringify(globalFeedData));
+
+                currentUser = newHandle;
+                sessionStorage.setItem('activeUser', newHandle);
+            } else {
+                localStorage.setItem(`tuwatu_pwd_${currentUser}`, newPassword);
+                networkUsersData[currentUser] = cachedUserData;
+            }
+
+            localStorage.setItem('tuwatu_users_registry_v2', JSON.stringify(networkUsersData));
+            toggleSettingsModal(false);
+            initializeWorkspace(currentUser);
+        }
+
+        function renderActiveDirectory() {
+            const container = document.getElementById('usersListContainer');
+            container.innerHTML = '';
+            const allRegisteredUsers = Object.keys(networkUsersData);
+            const otherUsers = allRegisteredUsers.filter(user => user !== currentUser);
+
+            if (otherUsers.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 10px;">No other friends have joined on this machine yet.</p>`;
+                return;
+            }
+            
+            otherUsers.forEach(user => {
+                const userBirthday = networkUsersData[user]?.birthday || "DD/MM/YY";
+                const userNick = networkUsersData[user]?.nickname || '';
+                const displayLabel = userNick ? `@${user} (${userNick})` : `@${user}`;
+                const div = document.createElement('div');
+                div.className = 'member-item';
+                div.setAttribute('onclick', `filterFeedByUser('${user}')`);
+                div.innerHTML = `
+                    <div class="member-info">
+                        <div class="avatar" style="width:30px; height:30px; font-size:11px; background:#818cf8;">${user.substring(0,2).toUpperCase()}</div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size:13px; font-weight:500;">${displayLabel}</span>
+                            <span style="font-size:10px; color: var(--text-muted); margin-top: 1px;">🎂 ${userBirthday}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="msg-icon-btn" onclick="openChatMessenger(event, '${user}')">💬</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterFeedByUser(username) {
+            currentFeedFilterUser = username;
+            document.getElementById('timelineHeaderTitle').firstElementChild.innerText = `@${username}'s Profile Feed`;
+            document.getElementById('viewAllFeedBtn').style.display = 'block';
+            renderFeed();
+        }
+
+        function resetFeedView() {
+            currentFeedFilterUser = null;
+            document.getElementById('timelineHeaderTitle').firstElementChild.innerText = 'Global Timeline Feed';
+            document.getElementById('viewAllFeedBtn').style.display = 'none';
+            renderFeed();
+        }
+
+        function toggleActionHub() {
+            document.getElementById('hubPopoverBox').classList.toggle('visible');
+        }
+
+        function triggerTextUpload() {
+            let userText = prompt("Enter text updates to broadcast to Tuwatu:");
+            if (userText === null || userText.trim() === "") return;
+            pushPostToDatabase(userText, '');
+            toggleActionHub();
+        }
+
+        function handleFileSelection(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            let captionText = prompt("Enter an optional caption description for this image:");
+            if (captionText === null) captionText = "";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                pushPostToDatabase(captionText || "Shared a file image.", e.target.result);
+                toggleActionHub();
+                document.getElementById('hiddenFileBrowser').value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function pushPostToDatabase(text, imgData) {
+            const newPost = {
+                id: 'post_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                author: currentUser,
+                text: text,
+                img: imgData,
+                timestamp: Date.now() // Save actual timestamp numerical integer values
+            };
+            globalFeedData.unshift(newPost);
+            localStorage.setItem('tuwatu_social_feed', JSON.stringify(globalFeedData));
+            renderFeed();
+        }
+
+        // Calculate actual relative time stream elapsed duration 
+        function calculateRelativeTime(creationTimestamp) {
+            if (!creationTimestamp || isNaN(creationTimestamp)) return "Just now";
+            
+            const diffInMs = Date.now() - creationTimestamp;
+            const diffInSecs = Math.floor(diffInMs / 1000);
+            const diffInMins = Math.floor(diffInSecs / 60);
+            const diffInHours = Math.floor(diffInMins / 60);
+
+            if (diffInSecs < 45) return "Just now";
+            if (diffInMins < 60) return `${diffInMins}m ago`;
+            if (diffInHours < 24) return `${diffInHours}h ago`;
+            return new Date(creationTimestamp).toLocaleDateString('en-NZ');
+        }
+
+        /* --- Decoupled Bulletproof Mutation Handlers --- */
+        function executePostEdit(postId) {
+            const postIndex = globalFeedData.findIndex(p => p.id === postId);
+            if (postIndex === -1) return;
+            if (globalFeedData[postIndex].author !== currentUser) return;
+
+            const updatedText = prompt("Update your timeline broadcast content payload:", globalFeedData[postIndex].text);
+            if (updatedText === null || updatedText.trim() === "") return;
+
+            globalFeedData[postIndex].text = updatedText;
+            localStorage.setItem('tuwatu_social_feed', JSON.stringify(globalFeedData));
+            renderFeed();
+        }
+
+        function executePostDelete(postId) {
+            const postIndex = globalFeedData.findIndex(p => p.id === postId);
+            if (postIndex === -1) return;
+            if (globalFeedData[postIndex].author !== currentUser) return;
+
+            if (confirm("Are you sure you want to delete this post?")) {
+                globalFeedData.splice(postIndex, 1);
+                localStorage.setItem('tuwatu_social_feed', JSON.stringify(globalFeedData));
+                renderFeed();
+            }
+        }
+
+        function filterFeedContent() {
+            const searchVal = document.getElementById('hubSearchField').value.toLowerCase();
+            renderFeed(searchVal);
+        }
+
+        function publishPipelineMetricPost() {
+            const name = document.getElementById('itemTargetName').value.trim() || 'Target Item';
+            const cost = parseFloat(document.getElementById('itemTargetCost').value) || 0;
+            const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            const hours = parseFloat(document.getElementById('weeklyHours').value) || 0;
+            const link = document.getElementById('itemProductLink').value.trim();
+
+            if (cost <= 0 || rate <= 0 || hours <= 0) return;
+
+            const totalWeeks = Math.ceil(cost / (rate * hours));
+            let targetDate = new Date();
+            let daysToWed = (3 - targetDate.getDay() + 7) % 7;
+            if (daysToWed === 0) daysToWed = 7;
+            targetDate.setDate(targetDate.getDate() + daysToWed + ((totalWeeks - 1) * 7));
+            const dateStr = targetDate.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short' });
+
+            let textMessage = `Locking in dashboard calculation logs for my target build: ${name}. Needed pool configuration allocation drops down to $${cost.toFixed(2)}, spanning over ${totalWeeks} pay cycles. Milestone complete window sets target delivery on ${dateStr}.`;
+            
+            if (link) {
+                textMessage += `\n\nProduct Source Link: ${link}`;
+            }
+
+            pushPostToDatabase(textMessage, '');
+
+            document.getElementById('itemProductLink').value = '';
+            document.getElementById('itemTargetName').value = '';
+            document.getElementById('itemTargetCost').value = '';
+        }
+
+        function renderFeed(searchFilter = '') {
+            const wall = document.getElementById('feedWall');
+            wall.innerHTML = '';
+            let displayedPosts = globalFeedData;
+
+            if (currentFeedFilterUser) {
+                displayedPosts = displayedPosts.filter(p => p.author === currentFeedFilterUser);
+            }
+            if (searchFilter) {
+                displayedPosts = displayedPosts.filter(p => p.text.toLowerCase().includes(searchFilter) || p.author.toLowerCase().includes(searchFilter));
+            }
+            if (displayedPosts.length === 0) {
+                wall.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Timeline stream context window is clear.</p>`;
+                return;
+            }
+
+            displayedPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-box';
+                
+                let formattedText = post.text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color: var(--accent); text-decoration: underline;">$1</a>');
+
+                let actionControlsHtml = '';
+                if (post.author === currentUser) {
+                    // Completely decoupled execution calls bypassing global browser inline parameter restrictions
+                    actionControlsHtml = `
+                        <div class="post-actions-menu">
+                            <button type="button" class="post-action-link edit-btn-trigger" data-id="${post.id}">Edit</button>
+                            <button type="button" class="post-action-link delete-trigger delete-btn-trigger" data-id="${post.id}">Delete</button>
+                        </div>
+                    `;
+                }
+
+                const postAuthorNick = networkUsersData[post.author]?.nickname || '';
+                const authorDisplay = postAuthorNick ? `@${post.author} (${postAuthorNick})` : `@${post.author}`;
+
+                // Parse standard values safely down through fallback channels
+                const timeStringDisplay = (typeof post.timestamp === 'string') ? post.timestamp : calculateRelativeTime(post.timestamp);
+
+                card.innerHTML = `
+                    <div class="user-badge">
+                        <div class="user-badge-left">
+                            <div class="avatar" style="background: ${post.author === currentUser ? 'var(--accent)' : '#818cf8'}">
+                                ${post.author.substring(0,2).toUpperCase()}
+                            </div>
+                            <div class="user-meta">
+                                <h4>${authorDisplay}</h4>
+                                <span class="time-elapsed-label">${timeStringDisplay}</span>
+                            </div>
+                        </div>
+                        ${actionControlsHtml}
+                    </div>
+                    <p style="margin: 8px 0; font-size: 14px; line-height: 1.5; color: var(--text-main); white-space: pre-line;">${formattedText}</p>
+                    ${post.img ? `<img src="${post.img}" class="post-img" alt="Uploaded Attachment Layout">` : ''}
+                `;
+                wall.appendChild(card);
+            });
+
+            // Bind explicitly clear click listeners directly to the buttons after painting elements 
+            document.querySelectorAll('.edit-btn-trigger').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    executePostEdit(this.getAttribute('data-id'));
+                });
+            });
+
+            document.querySelectorAll('.delete-btn-trigger').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    executePostDelete(this.getAttribute('data-id'));
+                });
+            });
+        }
+
+        function openChatMessenger(event, targetUser) {
+            event.stopPropagation();
+            activeChatRecipient = targetUser;
+            document.getElementById('chatTargetUser').innerText = `Chatting with @${targetUser}`;
+            document.getElementById('chatModal').style.display = 'flex';
+            
+            const body = document.getElementById('chatMessageBodyWindow');
+            body.innerHTML = `
+                <div class="chat-bubble them">Hey! Just connected to your local Tuwatu profile instance. Layout stream looks responsive!</div>
+                <div class="chat-bubble me">Awesome! Glad you joined the directory tracking hub. Let's post updates here.</div>
+            `;
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function closeChatMessenger() {
+            document.getElementById('chatModal').style.display = 'none';
+            activeChatRecipient = null;
+        }
+
+        function handleChatKeyPress(e) {
+            if(e.key === 'Enter') sendDirectChatMessage();
+        }
+
+        function sendDirectChatMessage() {
+            const input = document.getElementById('chatInputField');
+            const txt = input.value.trim();
+            if(!txt) return;
+
+            const body = document.getElementById('chatMessageBodyWindow');
+            const bbl = document.createElement('div');
+            bbl.className = 'chat-bubble me';
+            bbl.innerText = txt;
+            body.appendChild(bbl);
+            
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            setTimeout(() => {
+                if(activeChatRecipient) {
+                    const respBbl = document.createElement('div');
+                    respBbl.className = 'chat-bubble them';
+                    respBbl.innerText = `Node synchronized. Keep logging calculation block pipelines!`;
+                    body.appendChild(respBbl);
+                    body.scrollTop = body.scrollHeight;
+                }
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
